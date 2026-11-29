@@ -8,9 +8,11 @@
  * Resolves the backend API base URL with fail-closed production safety.
  *
  * In production:
- * - VITE_API_URL must be explicitly configured.
+ * - VITE_API_URL must be explicitly configured as a valid, absolute HTTPS URL.
+ * - HTTP URLs, localhost, and loopback addresses are strictly rejected.
+ * - Missing or malformed VITE_API_URL produces a clear configuration error.
  * - Silent fallback to localhost is strictly prohibited.
- * - Missing VITE_API_URL produces a clear configuration error.
+ * - Trailing slashes are normalized.
  *
  * In development / test:
  * - Falls back safely to 'http://localhost:5000/api'.
@@ -24,7 +26,57 @@ export function resolveApiBaseUrl(env = (typeof import.meta !== 'undefined' && i
     if (!rawUrl || typeof rawUrl !== 'string' || !rawUrl.trim()) {
       throw new Error('Configuration error: VITE_API_URL must be explicitly defined in production environment.');
     }
-    return rawUrl.trim().replace(/\/+$/, '');
+
+    const trimmed = rawUrl.trim();
+    let parsedUrl;
+    try {
+      parsedUrl = new URL(trimmed);
+    } catch {
+      throw new Error('Configuration error: VITE_API_URL must be a valid, absolute URL.');
+    }
+
+    if (parsedUrl.protocol !== 'https:') {
+      throw new Error('Configuration error: Production VITE_API_URL must use HTTPS protocol.');
+    }
+
+    if (parsedUrl.username || parsedUrl.password) {
+      throw new Error('Configuration error: Production VITE_API_URL must not contain credentials.');
+    }
+
+    if (parsedUrl.search || parsedUrl.hash) {
+      throw new Error('Configuration error: Production VITE_API_URL must not contain query parameters or fragments.');
+    }
+
+    const rawHostname = parsedUrl.hostname.toLowerCase();
+    const unbracketed = (rawHostname.startsWith('[') && rawHostname.endsWith(']'))
+      ? rawHostname.slice(1, -1)
+      : rawHostname;
+
+    const isV4Loop = (
+      unbracketed === 'localhost' ||
+      unbracketed === '127.0.0.1' ||
+      unbracketed === '0.0.0.0' ||
+      unbracketed.endsWith('.localhost') ||
+      /^127(?:\.(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)){3}$/.test(unbracketed)
+    );
+
+    const isV6Loop = (
+      unbracketed === '::1' ||
+      unbracketed === '::' ||
+      unbracketed === '0:0:0:0:0:0:0:1' ||
+      unbracketed === '0:0:0:0:0:0:0:0'
+    );
+
+    const isV4MappedLoop = (
+      unbracketed.startsWith('::ffff:') &&
+      /^(?:127\.|7f[0-9a-f]{2}:)/i.test(unbracketed.slice(7))
+    );
+
+    if (isV4Loop || isV6Loop || isV4MappedLoop) {
+      throw new Error('Configuration error: Production VITE_API_URL cannot target localhost or loopback addresses.');
+    }
+
+    return trimmed.replace(/\/+$/, '');
   }
 
   const fallback = (rawUrl && typeof rawUrl === 'string' && rawUrl.trim()) ? rawUrl.trim() : 'http://localhost:5000/api';
@@ -96,14 +148,13 @@ async function request(path, { method = 'GET', body, auth = true } = {}) {
 export const login = (identifier, password) =>
   request('/auth/login', { method: 'POST', auth: false, body: { username: identifier, password } });
 
-export const googleLogin = (credential) =>
-  request('/auth/google', { method: 'POST', auth: false, body: { credential } });
 
 export const signup = (username, email, password) =>
   request('/auth/signup', { method: 'POST', auth: false, body: { username, email, password } });
 
 export const getCoursePage = (page = 1, perPage = 50) => request(`/courses?page=${page}&per_page=${perPage}`);
 export const getCourse = async (id) => (await request(`/courses/${id}`)).course; // includes quiz questions (no answers)
+export const getCourseVideos = (courseId, limit = 5) => request(`/courses/${courseId}/videos?limit=${limit}`);
 
 export const logActivity = (courseId, eventType, seconds) =>
   request('/activity', {

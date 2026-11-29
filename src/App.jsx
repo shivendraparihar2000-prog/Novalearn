@@ -2,24 +2,15 @@ import React, { Suspense, createContext, useCallback, useContext, useEffect, use
 import * as api from './api.js';
 import { useBrowserNavigation } from './useBrowserNavigation.js';
 import { loadYouTubeIFrameAPI, createYouTubePlayerController } from './youtubePlayerController.js';
-import { GoogleLogin, GoogleOAuthProvider } from '@react-oauth/google';
-import { Canvas } from '@react-three/fiber';
-import { Float, OrbitControls, Stars } from '@react-three/drei';
 import {
   Activity, ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, Atom, Award,
-  BarChart3, Bell, BookOpen, Bookmark, Brain, Check, CheckCircle2, ChevronDown,
-  ChevronRight, CircleHelp, Clock3, Compass, Flame, GraduationCap, Headphones,
-  Home, Lightbulb, LockKeyhole, LogIn, Mail, Menu, MessageCircle, Pause, Play, Plus,
-  RefreshCw, Search, Settings2, ShieldCheck, Sparkles, Star, Target, TrendingUp, Trophy,
-  UserRound, Users, X, Zap, Filter, SlidersHorizontal, Eye, EyeOff, ChartNoAxesCombined,
-  Timer, Coffee, FileText, Send, AlertCircle, Heart
+  Bell, BookOpen, Bookmark, Brain, Check, CheckCircle2, ChevronDown,
+  ChevronRight, CircleHelp, Clock3, Compass, Flame, GraduationCap,
+  Home, Lightbulb, LockKeyhole, Mail, Menu, Pause, Play,
+  RefreshCw, Search, Settings2, ShieldCheck, Sparkles, Target, TrendingUp, Trophy,
+  UserRound, Users, X, Zap, SlidersHorizontal, Eye, EyeOff,
+  Timer, Coffee, FileText, Send, AlertCircle
 } from 'lucide-react';
-import {
-  Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Line, LineChart,
-  Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis
-} from 'recharts';
-const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
-console.log("Google Client ID loaded:", clientId);
 const nav = [
   ['Home', Home], ['Explore', Compass], ['My Learning', BookOpen],
   ['Recommendations', Sparkles], ['Journey', GraduationCap], ['Focus Mode', Timer], ['Diagnostic', Brain], ['Progress', TrendingUp], ['Profile', UserRound]
@@ -32,10 +23,6 @@ const sampleResources = [
   {id:4,title:'Algorithms & Problem Solving',topic:'Computer Science',level:'Intermediate',duration:'28 min',type:'Reading',match:88,icon:'⌘',tone:'blue',why:'Recommended for your next programming milestone.'},
   {id:5,title:'SQL Queries in Real Projects',topic:'Databases',level:'Beginner',duration:'21 min',type:'Interactive lesson',match:85,icon:'▤',tone:'pink',why:'Connects your SQL knowledge to practical tasks.'},
   {id:6,title:'Linear Algebra Visualised',topic:'Mathematics',level:'Intermediate',duration:'35 min',type:'Video lesson',match:82,icon:'⌁',tone:'violet',why:'Supports your current mathematics learning path.'}
-];
-const performance = [
-  {week:'W1',score:52,minutes:80},{week:'W2',score:61,minutes:115},{week:'W3',score:58,minutes:95},
-  {week:'W4',score:73,minutes:145},{week:'W5',score:79,minutes:165},{week:'W6',score:86,minutes:190}
 ];
 const sampleTopics = [
   {name:'Python',value:88,state:'Strong mastery',color:'#a89bff',x:50,y:20},
@@ -61,23 +48,6 @@ function Orb({small=false}) {
     <div className="float-book book-one"><BookOpen size={20}/></div>
     <div className="float-book book-two"><Atom size={21}/></div>
     <div className="float-book book-three"><Brain size={20}/></div>
-  </div>;
-}
-function Scene3D() {
-  return <div className="three-scene">
-    <Canvas camera={{position:[0,0,6],fov:45}} dpr={[1,1.5]}>
-      <ambientLight intensity={1.1}/><pointLight position={[4,4,5]} intensity={28} color="#a89bff"/><pointLight position={[-4,-2,3]} intensity={15} color="#68e1c0"/>
-      <Suspense fallback={null}><Stars radius={30} depth={5} count={550} factor={2} fade speed={0.3}/>
-        <Float speed={1.5} rotationIntensity={0.3} floatIntensity={0.5}>
-          <mesh><icosahedronGeometry args={[1.15,3]}/><meshPhysicalMaterial color="#8e80ff" roughness={0.2} metalness={0.25} transmission={0.28} thickness={1.4} clearcoat={1}/></mesh>
-          <mesh rotation={[0.5,0.3,0.2]}><torusGeometry args={[1.55,0.012,12,160]}/><meshStandardMaterial color="#8f83ff" emissive="#5f53e7" emissiveIntensity={1.8}/></mesh>
-          <mesh rotation={[1.2,0.2,0.8]}><torusGeometry args={[1.85,0.009,12,160]}/><meshStandardMaterial color="#7ce5c2" emissive="#4cd7ad" emissiveIntensity={1.5}/></mesh>
-        </Float>
-        <OrbitControls enableZoom={false} enablePan={false} autoRotate autoRotateSpeed={0.35} />
-      </Suspense>
-    </Canvas>
-    <div className="scene-label label-a"><span className="mini-dot mint"></span> Your learning orbit <small>5 topics connected</small></div>
-    <div className="scene-label label-b"><Sparkles size={14}/> Adaptive path <small>Updated for you</small></div>
   </div>;
 }
 function Button({children,kind='primary',onClick,icon:Icon,block=false, ...props}) {
@@ -123,50 +93,34 @@ function Topbar({title,setPage}) {
   const {user}=useData();
   return <header className="topbar"><div className="breadcrumb">Workspace <ChevronRight size={13}/><b>{title}</b></div><div className="top-actions"><button className="icon-btn" aria-label="Search" onClick={()=>setPage('Explore')}><Search size={17}/></button><button className="icon-btn notification" aria-label="Notifications"><Bell size={17}/><i></i></button><div className="top-avatar">{initialOf(user)}</div></div></header>;
 }
-function HeroLearningScene() {
-  return <div className="hero-learning-scene" aria-label="Interactive 3D learning network" onMouseMove={e=>{const r=e.currentTarget.getBoundingClientRect();e.currentTarget.style.setProperty("--px",`${((e.clientX-r.left)/r.width-.5)*28}px`);e.currentTarget.style.setProperty("--py",`${((e.clientY-r.top)/r.height-.5)*22}px`);}} onMouseLeave={e=>{e.currentTarget.style.setProperty("--px","0px");e.currentTarget.style.setProperty("--py","0px");}}>
-    <div className="hero-space-glow"></div>
-    <svg className="hero-network-lines" viewBox="0 0 900 430" preserveAspectRatio="none" aria-hidden="true">
-      <defs><linearGradient id="networkGlow" x1="0" x2="1"><stop stopColor="#8b7dff" stopOpacity=".18"/><stop offset=".5" stopColor="#9edfff" stopOpacity=".95"/><stop offset="1" stopColor="#8c7bff" stopOpacity=".25"/></linearGradient></defs>
-      <ellipse cx="450" cy="210" rx="265" ry="92" transform="rotate(-12 450 210)" />
-      <ellipse cx="450" cy="210" rx="225" ry="125" transform="rotate(27 450 210)" />
-      <path d="M155 194 Q300 80 405 195 T720 143" />
-      <path d="M190 310 Q340 210 450 210 T725 286" />
-      <path d="M260 100 Q410 250 620 330" />
-      <path d="M210 275 Q440 95 695 230" />
-    </svg>
-    <div className="hero-orb-canvas">
-      <Canvas camera={{position:[0,0,5.5],fov:42}} dpr={[1,1.5]}>
-        <ambientLight intensity={0.8}/>
-        <pointLight position={[2,3,4]} intensity={30} color="#a6dfff"/>
-        <pointLight position={[-3,-2,2]} intensity={18} color="#6f6bff"/>
-        <Suspense fallback={null}>
-          <Stars radius={24} depth={5} count={450} factor={2.1} fade speed={0.25}/>
-          <Float speed={1.1} rotationIntensity={0.12} floatIntensity={0.14}>
-            <mesh>
-              <sphereGeometry args={[1.02,64,64]}/>
-              <meshPhysicalMaterial color="#6a9cff" emissive="#173baf" emissiveIntensity={0.48} roughness={0.12} metalness={0.12} transmission={0.28} thickness={1.2} clearcoat={1}/>
-            </mesh>
-            <mesh scale={1.12}><sphereGeometry args={[1,48,48]}/><meshPhysicalMaterial color="#8edfff" transparent opacity={0.13} roughness={0.08} metalness={0.15} side={2}/></mesh>
-            <mesh rotation={[0.42,0.2,0.12]}><torusGeometry args={[1.34,0.012,12,150]}/><meshStandardMaterial color="#8be8ff" emissive="#47bfff" emissiveIntensity={2.3}/></mesh>
-            <mesh rotation={[1.12,-0.3,0.6]}><torusGeometry args={[1.5,0.009,12,150]}/><meshStandardMaterial color="#9d8bff" emissive="#6c57ff" emissiveIntensity={2}/></mesh>
-          </Float>
-        </Suspense>
-      </Canvas>
+const HeroLearningScene = React.lazy(() => import('./components/HeroLearningScene.jsx'));
+
+class HeroErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="hero-learning-scene" aria-label="3D scene unavailable" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div className="hero-space-glow"></div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+function HeroSceneFallback() {
+  return (
+    <div className="hero-learning-scene hero-scene-fallback" aria-hidden="true">
+      <div className="hero-space-glow"></div>
     </div>
-    <div className="hero-book hero-book-open book-upper-left" aria-hidden="true"><span className="book-cover"></span><span className="book-page page-left"><i></i><i></i><i></i></span><span className="book-page page-right"><i></i><i></i><i></i></span></div>
-    <div className="hero-book hero-book-closed book-lower-left" aria-hidden="true"><span className="closed-cover"><GraduationCap size={34}/></span><span className="closed-pages"></span></div>
-    <div className="hero-book hero-book-closed book-upper-right" aria-hidden="true"><span className="closed-cover"><BookOpen size={23}/></span><span className="closed-pages"></span></div>
-    <div className="hero-book hero-book-open book-lower-right" aria-hidden="true"><span className="book-cover"></span><span className="book-page page-left"><i></i><i></i><i></i><i></i></span><span className="book-page page-right"><i></i><i></i><i></i><i></i></span></div>
-    <span className="hero-space-sphere sphere-teal"></span><span className="hero-space-sphere sphere-violet"></span><span className="hero-space-sphere sphere-blue"></span>
-    <div className="hero-node node-personalized"><span><UserRound size={15}/></span><b>Personalized</b></div>
-    <div className="hero-node node-tools"><span><Sparkles size={15}/></span><b>Learning Tools</b></div>
-    <div className="hero-node node-goals"><span><Target size={15}/></span><b>Learning Goals</b></div>
-    <div className="hero-node node-test"><span><CheckCircle2 size={15}/></span><b>Test Practice</b></div>
-    <div className="hero-node node-topics"><span><BookOpen size={15}/></span><b>Learning Topics</b></div>
-    <div className="hero-node node-master"><span><Brain size={15}/></span><b>Master Topics</b></div>
-    <div className="hero-scene-caption"><span className="live-dot"></span> A learning ecosystem that evolves with you</div>
-  </div>;
+  );
 }
 function Landing({setPage}) {
   return <div className="landing-page"><header className="landing-nav"><Brand light/><nav><a href="#approach">How it works</a><a href="#features">Why NovaLearn</a><a href="#journey">Your journey</a></nav><div className="landing-actions"><button className="text-btn" onClick={()=>setPage('Sign Up / Login')}>Log in</button><Button onClick={()=>setPage('Sign Up / Login')}>Get started <ArrowRight size={15}/></Button></div></header>
@@ -176,7 +130,11 @@ function Landing({setPage}) {
         <h1>Learning that adapts <span>to you.</span></h1>
         <p className="hero-description">You enable EdTech to implement the smarter path for your learning progression and learning projects.</p>
       </div>
-      <HeroLearningScene/>
+      <HeroErrorBoundary>
+        <Suspense fallback={<HeroSceneFallback />}>
+          <HeroLearningScene />
+        </Suspense>
+      </HeroErrorBoundary>
       <div className="hero-buttons hero-buttons-centered"><Button onClick={()=>setPage('Sign Up / Login')}>Start Learning <ArrowRight size={16}/></Button><Button kind="outline" onClick={()=>document.getElementById('approach')?.scrollIntoView({behavior:'smooth'})}><Play size={15}/> See How It Works</Button></div>
     </section>
     <div className="hero-footnote"><span><ShieldCheck size={14}/> Your goals. Your pace. Your path.</span><span>Scroll to explore <ArrowDownRight size={14}/></span></div>
@@ -186,7 +144,7 @@ function Landing({setPage}) {
 }
 function Auth({setPage}) {
   const [show,setShow]=useState(false),[signup,setSignup]=useState(false),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[error,setError]=useState(''),[fullName,setFullName]=useState(''),[tilt,setTilt]=useState({x:0,y:0}),[busy,setBusy]=useState(false);
-  const {signIn,signUp,signInWithGoogle}=useData();
+  const {signIn,signUp}=useData();
   async function submit(e){e.preventDefault();if(busy)return;if(signup&&!fullName.trim())return setError('Enter your full name.');if(!email.includes('@'))return setError('Enter a valid email address.');if(password.length<8)return setError('Password must be at least 8 characters.');
     setBusy(true);setError('');
     try{if(signup){await signUp({fullName,email,password});setPage('Onboarding');}else{await signIn({email,password});setPage('Student Dashboard');}}
@@ -234,8 +192,6 @@ function Auth({setPage}) {
               {!signup&&<div className="auth-options auth-options-dark"><label className="check-label"><input type="checkbox"/> <span>Remember me</span></label><button type="button" className="auth-inline-link" onClick={()=>setError('Password recovery is not connected in demo mode.')}>Forgot password?</button></div>}
               {error&&<div className="auth-error-message" role="status">{error}</div>}
               <button type="submit" className="auth-submit-button" disabled={busy}>{busy?'Please wait…':signup?'Create Account':'Sign In'} <ArrowRight size={16}/></button>
-              <div className="auth-divider auth-divider-dark"><span>or continue with</span></div>
-              <div className="google-login-wrap"><GoogleLogin onSuccess={async credentialResponse=>{if(!credentialResponse.credential){setError('Google did not return a sign-in credential. Please try again.');return;}setBusy(true);setError('');try{await signInWithGoogle(credentialResponse.credential);setPage('Student Dashboard');}catch(err){setError(err.message||'Google sign-in failed.');}finally{setBusy(false);}}} onError={()=>setError('Google sign-in was cancelled or failed. Please try again.')} text="continue_with" shape="pill" theme="filled_black" width="320" /></div>
               {!signup&&<><button type="button" className="guest-btn auth-guest-button" onClick={()=>{setError('');setPage('Student Dashboard')}}><UserRound size={16}/> Continue as Guest <ArrowRight size={15}/></button><p className="guest-note auth-guest-note">Preview NovaLearn with sample learning data. No account required.</p></>}
               <div className="auth-switch auth-switch-dark">{signup?'Already have an account?':'New to NovaLearn?'} <button type="button" className="auth-inline-link" onClick={switchMode}>{signup?'Sign In':'Create an account'}</button></div>
               {signup&&<p className="auth-signup-note"><ShieldCheck size={13}/> Your information stays yours.</p>}
@@ -340,8 +296,24 @@ function Explore({onOpen}) {
   const filtered=resources.filter(r=>(r.title+' '+r.topic).toLowerCase().includes(query.toLowerCase())&&(topic==='All topics'||r.topic===topic)&&(level==='All levels'||r.level===level)&&(format==='All formats'||r.type===format));
   return <><SectionTitle eyebrow="EXPLORE YOUR CURIOSITY" title="Find your next thing." sub="A library of learning, shaped around what you want to achieve."/><div className="explore-tools"><div className="search-field"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search courses, topics, skills..."/></div><div className="filter-wrap"><SlidersHorizontal size={16}/><span>Filters</span><select value={topic} onChange={e=>setTopic(e.target.value)}>{['All topics',...new Set(resources.map(r=>r.topic))].map(x=><option key={x}>{x}</option>)}</select><select value={level} onChange={e=>setLevel(e.target.value)}>{['All levels','Beginner','Intermediate','Advanced'].map(x=><option key={x}>{x}</option>)}</select><select value={format} onChange={e=>setFormat(e.target.value)}>{['All formats',...new Set(resources.map(r=>r.type))].map(x=><option key={x}>{x}</option>)}</select></div></div><div className="results-line"><span><b>{filtered.length}</b> resources to explore</span><button className="inline-link" onClick={()=>{setQuery('');setTopic('All topics');setLevel('All levels');setFormat('All formats')}}>Reset filters <X size={13}/></button></div><div className="resource-grid explore-grid">{filtered.map(r=><ResourceCard key={r.id} item={r} onOpen={onOpen}/>)}</div>{filtered.length===0&&<div className="empty-state"><Search size={28}/><h3>No resources found</h3><p>Try a different search or clear a filter.</p></div>}</>;
 }
+function formatVideoDuration(seconds) {
+  if (typeof seconds !== 'number' || !Number.isFinite(seconds) || seconds <= 0) return 'Video';
+  const hrs = Math.floor(seconds / 3600);
+  const mins = Math.floor((seconds % 3600) / 60);
+  const secs = Math.floor(seconds % 60);
+  if (hrs > 0) return `${hrs}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  return `${mins}:${String(secs).padStart(2, '0')}`;
+}
+
 function CourseView({course,onBack,onQuiz,onComplete}) {
   const [completed,setCompleted]=useState(false);
+  const [videos,setVideos]=useState([]);
+  const [videosLoading,setVideosLoading]=useState(false);
+  const [videosError,setVideosError]=useState('');
+  const [selectedVideo,setSelectedVideo]=useState(null);
+  const [playerError,setPlayerError]=useState('');
+  const [embedBlocked,setEmbedBlocked]=useState(false);
+  const ytControllerRef=useRef(null);
   const item=course||sampleResources[0];
   const {user,track}=useData();
   useEffect(()=>{ // time_spent is sent when the lesson closes; <5s (e.g. StrictMode's dev remount) is ignored
@@ -349,7 +321,76 @@ function CourseView({course,onBack,onQuiz,onComplete}) {
     const t0=Date.now();
     return()=>{const s=Math.round((Date.now()-t0)/1000);if(s>=5)track(item.id,'time_spent',s);};
   },[user,item?.id]);
-  return <><button className="back-link" onClick={onBack}><ArrowLeft size={15}/> Back to Explore</button><div className="course-layout"><div className="course-main"><div className={`course-hero art-${item.tone}`}><div className="course-hero-content"><span className="eyebrow">YOUR LEARNING SPACE</span><div className="course-big-symbol">{item.icon}</div><span className="level-chip">{item.level} · {item.topic}</span></div><div className="course-hero-orbit"></div></div><div className="course-title-row"><div><h1>{item.title}</h1><p className="muted">A guided learning experience built around your pace.</p></div><button className="icon-btn"><Bookmark size={18}/></button></div><div className="lesson-progress"><div><span>Course progress</span><b>{completed?'100%':'35%'}</b></div><div className="progress-track"><i style={{width:completed?'100%':'35%'}}/></div></div><div className="lesson-content"><div className="eyebrow">LESSON 01 · THE FOUNDATIONS</div><h2>Start with the big idea</h2><p>Great learning starts with understanding why a concept matters. In this lesson, you'll explore the core ideas, connect them to what you already know, and practice using them in a real context.</p><div className="learning-callout"><Lightbulb size={20}/><div><b>Think about it</b><p>How would you explain this idea to a friend who is just starting out?</p></div></div><h3>What you'll take away</h3><ul className="takeaway-list"><li><CheckCircle2 size={16}/> Understand the core concept and vocabulary</li><li><CheckCircle2 size={16}/> Connect theory to a practical example</li><li><CheckCircle2 size={16}/> Check your understanding with a short quiz</li></ul></div></div><aside className="course-sidebar panel"><div className="eyebrow">IN THIS COURSE</div><h3>Your learning path</h3>{[['01','The foundations','8 min',true],['02','Explore the concept','10 min',false],['03','Put it into practice','6 min',false]].map(([n,t,d,active])=><div className={`lesson-item ${active?'current':''}`} key={n}><span className="lesson-num">{active?<Play size={12}/>:n}</span><div><b>{t}</b><small>{d}</small></div>{active&&<span className="current-dot"></span>}</div>)}<div className="course-side-note"><Sparkles size={15}/><span>This resource was selected to match your current learning goals.</span></div><Button block onClick={onQuiz}>Take the quick quiz <ArrowRight size={15}/></Button><Button block kind={completed?'soft':'outline'} onClick={()=>{setCompleted(true);onComplete?.()}}>{completed?<><Check size={15}/> Completed</>:'Mark lesson complete'}</Button></aside></div></>;
+
+  useEffect(()=>{
+    setVideos([]);
+    setSelectedVideo(null);
+    setVideosError('');
+    setPlayerError('');
+    setEmbedBlocked(false);
+    if(!user||!item?.id)return;
+    let live=true;
+    setVideosLoading(true);
+    api.getCourseVideos(item.id,5)
+      .then(res=>{
+        if(!live)return;
+        const list=Array.isArray(res?.videos)?res.videos:[];
+        setVideos(list);
+        setSelectedVideo(list[0]||null);
+      })
+      .catch(e=>{
+        if(!live)return;
+        setVideosError(e?.message||'Unable to load YouTube lectures right now.');
+      })
+      .finally(()=>{
+        if(live)setVideosLoading(false);
+      });
+    return()=>{live=false;};
+  },[user,item?.id]);
+
+  useEffect(()=>{
+    setPlayerError('');
+    const vidId=selectedVideo?.video_id;
+    const canEmbed=Boolean(vidId)&&selectedVideo?.embeddable!==false;
+    setEmbedBlocked(Boolean(selectedVideo)&&selectedVideo?.embeddable===false);
+    if(!canEmbed)return;
+
+    let isMounted=true;
+    let controller=null;
+
+    async function initPlayer(){
+      await loadYouTubeIFrameAPI();
+      if(!isMounted)return;
+      if(ytControllerRef.current){
+        try{ytControllerRef.current.destroy();}catch(_){}
+        ytControllerRef.current=null;
+      }
+      controller=createYouTubePlayerController({
+        videoId:vidId,
+        containerId:'course-yt-player',
+        onError:({errorCode,message})=>{
+          if(!isMounted)return;
+          setPlayerError(message||'YouTube playback failed.');
+          if(errorCode===101||errorCode===150){
+            setEmbedBlocked(true);
+          }
+        },
+      });
+      ytControllerRef.current=controller;
+    }
+
+    initPlayer();
+
+    return()=>{
+      isMounted=false;
+      if(controller){
+        try{controller.destroy();}catch(_){}
+      }
+      ytControllerRef.current=null;
+    };
+  },[selectedVideo?.video_id,selectedVideo?.embeddable]);
+
+  return <><button className="back-link" onClick={onBack}><ArrowLeft size={15}/> Back to Explore</button><div className="course-layout"><div className="course-main"><div className={`course-hero art-${item.tone}`}><div className="course-hero-content"><span className="eyebrow">YOUR LEARNING SPACE</span><div className="course-big-symbol">{item.icon}</div><span className="level-chip">{item.level} · {item.topic}</span></div><div className="course-hero-orbit"></div></div><div className="course-title-row"><div><h1>{item.title}</h1><p className="muted">A guided learning experience built around your pace.</p></div><button className="icon-btn"><Bookmark size={18}/></button></div><div className="lesson-progress"><div><span>Course progress</span><b>{completed?'100%':'35%'}</b></div><div className="progress-track"><i style={{width:completed?'100%':'35%'}}/></div></div><div className="panel" style={{marginBottom:20,padding:18}}><div className="eyebrow">YOUTUBE LECTURES</div><h2 style={{marginTop:4,marginBottom:12}}>Watch a lecture</h2>{!user&&<p className="muted">Sign in to discover YouTube lectures for this course.</p>}{user&&videosLoading&&<p className="muted">Finding relevant YouTube lectures…</p>}{user&&!videosLoading&&videosError&&<p className="muted">{videosError}</p>}{user&&!videosLoading&&!videosError&&videos.length===0&&<p className="muted">No YouTube lectures were found for this course yet.</p>}{user&&!videosLoading&&!videosError&&videos.length>0&&<>{selectedVideo&&<div style={{marginBottom:16}}>{selectedVideo.embeddable!==false&&!embedBlocked?<div style={{position:'relative',width:'100%',height:320,background:'#0a0d14',borderRadius:10,overflow:'hidden'}}><div id="course-yt-player" style={{position:'absolute',inset:0,width:'100%',height:'100%'}}/></div>:<div style={{padding:18,borderRadius:10,background:'rgba(255,255,255,0.03)',border:'1px solid rgba(255,255,255,0.08)'}}><p style={{margin:'0 0 10px'}}>{playerError||'This video cannot be embedded directly.'}</p>{selectedVideo.video_url&&<a className="btn btn-sm" href={selectedVideo.video_url} target="_blank" rel="noopener noreferrer" style={{display:'inline-flex',alignItems:'center',gap:6}}>Watch on YouTube <ArrowUpRight size={14}/></a>}</div>}<div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,marginTop:10,flexWrap:'wrap'}}><div><b>{selectedVideo.title}</b><div className="muted" style={{fontSize:13}}>{selectedVideo.channel_name||'YouTube'} · {formatVideoDuration(selectedVideo.duration_seconds)}</div></div>{selectedVideo.video_url&&!embedBlocked&&selectedVideo.embeddable!==false&&<a className="inline-link" href={selectedVideo.video_url} target="_blank" rel="noopener noreferrer">Watch on YouTube <ArrowUpRight size={14}/></a>}</div>{playerError&&!embedBlocked&&<div style={{color:'#ff8a80',fontSize:12,marginTop:6}}>{playerError}</div>}</div>}<div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(220px,1fr))',gap:10}}>{videos.map(v=>{const active=selectedVideo?.video_id===v.video_id;const thumb=v.thumbnails?.medium?.url||v.thumbnails?.default?.url||v.thumbnails?.high?.url;return <button key={v.video_id} type="button" onClick={()=>{setEmbedBlocked(false);setSelectedVideo(v);}} style={{textAlign:'left',padding:10,borderRadius:10,background:active?'rgba(140,124,255,0.14)':'rgba(255,255,255,0.03)',border:active?'1px solid #8c7cff':'1px solid rgba(255,255,255,0.08)',color:'inherit',cursor:'pointer',display:'flex',flexDirection:'column',gap:8}}>{thumb&&<img src={thumb} alt={v.title} style={{width:'100%',height:110,objectFit:'cover',borderRadius:6}}/>}<div style={{fontWeight:600,fontSize:13,lineHeight:1.35}}>{v.title}</div><div className="muted" style={{fontSize:12,display:'flex',justifyContent:'space-between',gap:8}}><span>{v.channel_name||'YouTube'}</span><span>{formatVideoDuration(v.duration_seconds)}</span></div></button>;})}</div></> }</div><div className="lesson-content"><div className="eyebrow">LESSON 01 · THE FOUNDATIONS</div><h2>Start with the big idea</h2><p>Great learning starts with understanding why a concept matters. In this lesson, you'll explore the core ideas, connect them to what you already know, and practice using them in a real context.</p><div className="learning-callout"><Lightbulb size={20}/><div><b>Think about it</b><p>How would you explain this idea to a friend who is just starting out?</p></div></div><h3>What you'll take away</h3><ul className="takeaway-list"><li><CheckCircle2 size={16}/> Understand the core concept and vocabulary</li><li><CheckCircle2 size={16}/> Connect theory to a practical example</li><li><CheckCircle2 size={16}/> Check your understanding with a short quiz</li></ul></div></div><aside className="course-sidebar panel"><div className="eyebrow">IN THIS COURSE</div><h3>Your learning path</h3>{[['01','The foundations','8 min',true],['02','Explore the concept','10 min',false],['03','Put it into practice','6 min',false]].map(([n,t,d,active])=><div className={`lesson-item ${active?'current':''}`} key={n}><span className="lesson-num">{active?<Play size={12}/>:n}</span><div><b>{t}</b><small>{d}</small></div>{active&&<span className="current-dot"></span>}</div>)}<div className="course-side-note"><Sparkles size={15}/><span>This resource was selected to match your current learning goals.</span></div><Button block onClick={onQuiz}>Take the quick quiz <ArrowRight size={15}/></Button><Button block kind={completed?'soft':'outline'} onClick={()=>{setCompleted(true);onComplete?.()}}>{completed?<><Check size={15}/> Completed</>:'Mark lesson complete'}</Button></aside></div></>;
 }
 function Quiz({course,onBack,onSubmit}) {
   const {user}=useData();
@@ -412,11 +453,79 @@ function Recommendations({onOpen}) {
   const {recs:resources,recMeta,recError,refreshRecs}=useData();
   return <><SectionTitle eyebrow="YOUR PERSONAL LEARNING GUIDE" title="A next step that fits." sub="Ranked for your goals, current mastery, and learning pace." action={<button className="icon-btn" aria-label="Refresh recommendations" title="Refresh recommendations" onClick={refreshRecs}><SlidersHorizontal size={17}/></button>}/><div className="recommendation-banner"><div className="rec-banner-icon"><Sparkles size={23}/></div><div><span>YOUR PATH, PERSONALIZED</span><h3>Small, focused steps create real momentum.</h3><p>These picks are designed to build on what you know next.</p></div><div className="rec-banner-orb"><Orb small/></div></div><div className="recommendation-list">{resources.slice(0,5).map((r,i)=><article className={`recommendation-row ${i===0?'top-pick':''}`} key={r.id}><div className="rank-number">{String(i+1).padStart(2,'0')}</div><div className={`recommendation-art art-${r.tone}`}><span>{r.icon}</span></div><div className="recommendation-details"><div className="resource-meta"><span>{r.topic}</span><span>·</span><span>{r.level}</span></div><h3>{r.title}</h3><p><Lightbulb size={13}/>{r.why}</p><div className="resource-bottom"><span><Clock3 size={13}/>{r.duration}</span><span><Play size={13}/>{r.type}</span></div></div><div className="recommendation-match"><div className="match-ring" style={{'--match':r.match+'%'}}><span>{r.match}</span></div><small>MATCH</small></div><Button kind={i===0?'primary':'outline'} onClick={()=>onOpen(r)}>{i===0?'Start now':'View resource'} <ArrowRight size={14}/></Button></article>)}</div>{resources.length===0&&<div className="empty-state"><Sparkles size={28}/><h3>No recommendations yet</h3><p>{recError||'Open a course or take a quiz, then refresh.'}</p></div>}<div className="rec-footnote"><ShieldCheck size={15}/> {recMeta?((recMeta.cold_start_fallback_active?'Early recommendations based on limited activity; they sharpen as you learn.':'Ranked by a hybrid content and collaborative model.')+(recMeta.model_includes_demo_data?' The model was trained on demo data.':'')):recError?recError:'Sample rankings shown. Sign in to see recommendations based on your own activity.'}</div></>;
 }
-function Analytics() {
-  const [range,setRange]=useState('6 weeks');
-  const activity=[{day:'Mon',mins:35},{day:'Tue',mins:52},{day:'Wed',mins:25},{day:'Thu',mins:68},{day:'Fri',mins:43},{day:'Sat',mins:75},{day:'Sun',mins:30}];
-  const completion=[{name:'Completed',value:24,color:'#8b7cff'},{name:'In progress',value:8,color:'#83e0c2'},{name:'Saved',value:5,color:'#f8c779'}];
-  return <><SectionTitle eyebrow="YOUR PROGRESS, IN PERSPECTIVE" title="Look how far you've come." sub="Small wins add up. Here's your learning story so far." action={<select className="range-select" value={range} onChange={e=>setRange(e.target.value)}><option>6 weeks</option><option>30 days</option><option>7 days</option></select>}/><div className="stats-grid analytics-stats"><Stat icon={Clock3} label="Time invested" value="12h 40m" change="+18% vs last period" tone="violet"/><Stat icon={Award} label="Quiz average" value="78%" change="+12% vs last period" tone="mint"/><Stat icon={CheckCircle2} label="Completed" value="24" change="3 this week" tone="blue"/><Stat icon={Flame} label="Best streak" value="9 days" change="Keep it going" tone="amber"/></div><div className="analytics-grid"><section className="panel chart-panel"><div className="panel-heading"><div><h2>Quiz performance</h2><p className="muted">Your scores are trending up.</p></div><span className="chart-legend"><i></i> Score</span></div><div className="chart-area"><ResponsiveContainer width="100%" height="100%"><AreaChart data={performance}><defs><linearGradient id="scoreFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#8c7cff" stopOpacity={0.25}/><stop offset="100%" stopColor="#8c7cff" stopOpacity={0.01}/></linearGradient></defs><CartesianGrid strokeDasharray="3 5" stroke="#ecebf4" vertical={false}/><XAxis dataKey="week" axisLine={false} tickLine={false} tick={{fill:'#9998ac',fontSize:11}}/><YAxis domain={[0,100]} axisLine={false} tickLine={false} tick={{fill:'#9998ac',fontSize:11}}/><Tooltip/><Area type="monotone" dataKey="score" stroke="#8b7cff" strokeWidth={3} fill="url(#scoreFill)" activeDot={{r:5}}/></AreaChart></ResponsiveContainer></div><div className="chart-insight"><TrendingUp size={16}/><span>Your latest score is <b>34 points higher</b> than your first recorded quiz.</span></div></section><section className="panel chart-panel"><div className="panel-heading"><div><h2>Time spent learning</h2><p className="muted">Minutes per day this week.</p></div><span className="chart-legend mint-legend"><i></i> Minutes</span></div><div className="chart-area"><ResponsiveContainer width="100%" height="100%"><BarChart data={activity}><CartesianGrid strokeDasharray="3 5" stroke="#ecebf4" vertical={false}/><XAxis dataKey="day" axisLine={false} tickLine={false} tick={{fill:'#9998ac',fontSize:11}}/><YAxis axisLine={false} tickLine={false} tick={{fill:'#9998ac',fontSize:11}}/><Tooltip/><Bar dataKey="mins" fill="#8edfc5" radius={[7,7,2,2]} maxBarSize={30}/></BarChart></ResponsiveContainer></div><div className="chart-insight mint-insight"><Clock3 size={16}/><span>Saturday is your most active learning day.</span></div></section><section className="panel chart-panel completion-panel"><div className="panel-heading"><div><h2>Resource progress</h2><p className="muted">Your learning library at a glance.</p></div></div><div className="donut-wrap"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={completion} dataKey="value" nameKey="name" innerRadius={58} outerRadius={82} paddingAngle={5} stroke="none">{completion.map((x,i)=><Cell key={i} fill={x.color}/>)}</Pie><Tooltip/></PieChart></ResponsiveContainer><div className="donut-center"><b>37</b><small>resources</small></div></div><div className="completion-legend">{completion.map(x=><div key={x.name}><span><i style={{background:x.color}}/>{x.name}</span><b>{x.value}</b></div>)}</div></section></div><div className="analytics-note"><Lightbulb size={17}/><div><b>Keep the momentum going</b><p>Short, consistent sessions can be more effective than occasional long study blocks. Your recent activity suggests you're building a helpful rhythm.</p></div></div></>;
+const Analytics = React.lazy(() => import('./pages/Analytics.jsx'));
+
+class AnalyticsErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="panel" style={{ padding: '32px', textAlign: 'center' }} role="alert">
+          <h2>Progress Analytics unavailable</h2>
+          <p className="muted">Could not load the analytics charts. Please check your connection and try again.</p>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+function AnalyticsFallback() {
+  return (
+    <div className="analytics-fallback" aria-busy="true" aria-label="Loading progress analytics">
+      <div className="section-title">
+        <div>
+          <div className="eyebrow">YOUR PROGRESS, IN PERSPECTIVE</div>
+          <h2>Look how far you've come.</h2>
+          <p>Small wins add up. Here's your learning story so far.</p>
+        </div>
+      </div>
+      <div className="stats-grid analytics-stats">
+        {[1, 2, 3, 4].map((i) => (
+          <div key={i} className="stat-card" style={{ opacity: 0.6, minHeight: '88px' }}>
+            <div className="stat-label">Loading...</div>
+          </div>
+        ))}
+      </div>
+      <div className="analytics-grid">
+        <section className="panel chart-panel" style={{ opacity: 0.6 }}>
+          <div className="panel-heading">
+            <div>
+              <h2>Quiz performance</h2>
+              <p className="muted">Your scores are trending up.</p>
+            </div>
+          </div>
+          <div className="chart-area" />
+          <div className="chart-insight"><TrendingUp size={15} /><span>Consistent practice is paying off across all topics.</span></div>
+        </section>
+        <section className="panel chart-panel" style={{ opacity: 0.6 }}>
+          <div className="panel-heading">
+            <div>
+              <h2>Time spent learning</h2>
+              <p className="muted">Hours invested weekly.</p>
+            </div>
+          </div>
+          <div className="chart-area" />
+          <div className="chart-insight"><Clock3 size={15} /><span>You are on track to meet your weekly goal.</span></div>
+        </section>
+        <section className="panel chart-panel completion-panel" style={{ opacity: 0.6 }}>
+          <div className="panel-heading">
+            <div>
+              <h2>Resource progress</h2>
+              <p className="muted">Overall completion.</p>
+            </div>
+          </div>
+          <div className="donut-wrap" />
+        </section>
+      </div>
+    </div>
+  );
 }
 function About({setPage}) {
   const steps=[{n:'01',icon:Activity,title:'Activity logging',desc:'Learning sessions, quiz attempts, and completions help the system understand how you learn.'},{n:'02',icon:Brain,title:'Learner profile',desc:'Your profile brings together topic mastery, learning pace, interests, and areas to strengthen.'},{n:'03',icon:BookOpen,title:'Content-based filtering',desc:'Resources are matched to your current skills, goals, topic interests, and preferred formats.'},{n:'04',icon:Users,title:'Collaborative signals',desc:'Where enough anonymous learning patterns exist, similar learner journeys can help surface useful resources.'},{n:'05',icon:Sparkles,title:'Hybrid ranking',desc:'Signals are combined to rank relevant next steps, then refreshed as your learning evolves.'}];
@@ -1741,13 +1850,12 @@ function AppContent() {
   const openAuth=useCallback(()=>setPage('Sign Up / Login'),[]);
   async function establish(res){api.session.set({token:res.access_token,user:res.user});setUser(res.user);await loadAll();}
   const signIn=useCallback(async({email,password})=>establish(await api.login(email,password)),[loadAll]);
-  const signInWithGoogle=useCallback(async(credential)=>establish(await api.googleLogin(credential)),[loadAll]);
   const signUp=useCallback(async({fullName,email,password})=>establish(await api.signup(api.makeUsername(fullName,email),email,password)),[loadAll]);
   useEffect(()=>{
     api.setUnauthorizedHandler(()=>{setUser(null);setData(guestData);setPage('Sign Up / Login');showToast('Your session expired. Please sign in again.');});
     if(api.session.get())loadAll();
   },[]);
-  const ctx={...data,user,signIn,signUp,signInWithGoogle,signOut,openAuth,track,refreshRecs,saveProfile};
+  const ctx={...data,user,signIn,signUp,signOut,openAuth,track,refreshRecs,saveProfile};
   const appPage=page!=='Landing Page'&&page!=='Sign Up / Login';
   function openCourse(item){setCourse(item);setPage('Course / Learning View');if(user&&item.id)track(item.id,'view');}
   async function markComplete(){
@@ -1769,7 +1877,13 @@ function AppContent() {
       case 'Learner Profile':case 'Profile':return <Profile onTopic={setModal}/>;
       case 'Recommendations':return <Recommendations onOpen={openCourse}/>;
       case 'Learning Journey':case 'Journey':return <LearningJourneyView setPage={setPage}/>;
-      case 'Progress':case 'Progress Analytics':return <Analytics/>;
+      case 'Progress':case 'Progress Analytics':return (
+        <AnalyticsErrorBoundary>
+          <Suspense fallback={<AnalyticsFallback />}>
+            <Analytics />
+          </Suspense>
+        </AnalyticsErrorBoundary>
+      );
       case 'Focus Mode':return <FocusMode setPage={setPage}/>;
       case 'Guardian Dashboard':return <GuardianDashboard setPage={setPage}/>;
       case 'How It Works / About':return <About setPage={setPage}/>;
@@ -1784,11 +1898,6 @@ function AppContent() {
   </div></DataCtx.Provider>;
 }
 
-// Client ID is public by design; server-side token verification is the security boundary.
 export default function App() {
-  const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
-  if (!clientId) {
-    console.error('Missing VITE_GOOGLE_CLIENT_ID. Add it to the frontend .env file.');
-  }
-  return <GoogleOAuthProvider clientId={clientId || 'missing-google-client-id'}><AppContent /></GoogleOAuthProvider>;
+  return <AppContent />;
 }
